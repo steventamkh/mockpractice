@@ -181,13 +181,14 @@ function prep(d){
 function seg(id,opts,key){$(id).replaceChildren(...opts.map(([v,l])=>{const b=document.createElement("button");b.textContent=l;b.className=F[key]===v?"on":"";b.onclick=()=>{F[key]=v;buildFilters();render()};return b}))}
 function buildFilters(){
   const cls=[...new Set(DATA.roster.map(r=>r.cls))].sort();
-  seg("fClass",[["all","All"],...cls.map(c=>[c,c])],"cls");
+  const lv=[...new Set(cls.map(c=>c[0]))].sort().reverse();
+  seg("fClass",[["all","All"],...(lv.length>1?lv.map(l=>["S"+l,"All S"+l]):[]),...cls.map(c=>[c,c])],"cls");
   seg("fDays",[[7,"7 days"],[30,"30 days"],[90,"90 days"],[0,"All time"]],"days");
   seg("fPart",CFG.parts,"part");
 }
 const inPart=a=>F.part==="all"||CFG.partOf(a)===F.part;
 function students(){
-  const list=DATA.roster.filter(r=>F.cls==="all"||r.cls===F.cls).map(r=>({...r,key:r.email||("?"+r.cls+r.no)}));
+  const list=DATA.roster.filter(r=>F.cls==="all"||r.cls===F.cls||F.cls==="S"+r.cls[0]).map(r=>({...r,key:r.email||("?"+r.cls+r.no)}));
   if(F.cls==="all")Object.keys(DATA.names).filter(e=>!DATA.byEmail[e]).forEach(e=>list.push({cls:"",no:"",name:DATA.names[e],email:e,key:e,unmatched:1}));
   return list;
 }
