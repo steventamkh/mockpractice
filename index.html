@@ -229,7 +229,7 @@ const T = {
   E:{title:"DSE Physics Mock MC Practice",subtitle:"Choose topics and how many questions",selAll:"Select all",selNone:"Clear",numHint:n=>`Up to ${n} question(s) available.`,dseL:"33 (DSE paper)",examDse:"Timed: 50 minutes for the whole paper, as in the real exam. Answers are shown at the end.",dseHint:"DSE paper mode: 33 questions from all Core topics in the same proportions as a real Paper 1A — Heat 3, Mechanics 9, Waves 9, Electricity & Magnetism 9, Radioactivity & Nuclear Energy 3 — in topic order like the real paper. Choose Exam mode for the real timing (50 minutes).",
      years:"Year",topics:"Topic",ext:"Extension questions (*)",extOn:"Include * questions",extHint:"Paper 1A questions marked * involve the extension component (not for Category A students).",
      howMany:"Number of questions",all:"All",order:"Order",random:"Random",paper:"Paper order",mode:"Mode",
-     practice:"Practice",exam:"Exam",practiceHint:"See the answer straight after each question.",examHint:m=>`Timed (${m} min per question, like the real exam). Answers shown at the end.`,
+     practice:"Practice",exam:"Exam",practiceHint:"See the answer straight after each question.",examHint:m=>`Timed (${m===1.5?"1.5 min per question":"15 min per 8 questions"}, like the real exam). Answers shown at the end.`,
      start:"Start",pool:n=>`${n} question(s) match your choices`,myWrong:"My wrong questions",
      wrongPick:"Choose the topics to practise:",wrongInfo:n=>n?`You have ${n} question(s) you answered wrongly before (saved to your school account).`:"No wrong questions saved yet.",
      redoSaved:"Practise these",clear:"Clear",prev:"← Prev",next:"Next →",finish:"Finish",flag:"⚐ Flag",unflag:"⚑ Flagged",myFlag:"⚑ My flagged questions",flagInfo:n=>n?`You have flagged ${n} question(s) to review later (saved to your account).`:"No flagged questions yet. Press “⚐ Flag” while doing a question to save it here.",flagStart:"Practise these",flagList:"Show list",flagHide:"Hide list",unflagQ:"Remove",clearFlagQ:"Remove all flagged questions?",quit:"Quit",
@@ -243,7 +243,7 @@ const T = {
   C:{title:"DSE 物理 模擬試卷 多項選擇題練習",subtitle:"自選課題及題目數量",selAll:"全選",selNone:"清除",numHint:n=>`最多可選 ${n} 題。`,examDse:"計時：全卷 50 分鐘，與正式考試相同，完成後才顯示答案。",dseL:"33（DSE 試卷）",dseHint:"DSE 試卷模式：從所有必修課題抽取 33 題，比例與真正卷一甲相同 —— 熱學 3、力學 9、波動學 9、電與磁 9、放射性及核能 3，並如真正試卷般按課題次序排列。選擇「考試」模式即可按實際時間作答（50 分鐘）。",
      years:"年份",topics:"課題",ext:"延伸部分題目 (*)",extOn:"包括 * 題目",extHint:"卷一甲中標有 * 的題目涉及延伸部分（甲類學生毋須作答）。",
      howMany:"題目數量",all:"全部",order:"次序",random:"隨機",paper:"按試卷次序",mode:"模式",
-     practice:"練習",exam:"考試",practiceHint:"每題作答後即時顯示答案。",examHint:m=>`計時（每題 ${m} 分鐘，與正式考試相同），完成後才顯示答案。`,
+     practice:"練習",exam:"考試",practiceHint:"每題作答後即時顯示答案。",examHint:m=>`計時（${m===1.5?"每題 1.5 分鐘":"每 8 題 15 分鐘"}，與正式考試相同），完成後才顯示答案。`,
      start:"開始",pool:n=>`共有 ${n} 題符合你的選擇`,myWrong:"我的錯題",
      wrongPick:"選擇要重做的課題：",wrongInfo:n=>n?`你之前答錯了 ${n} 題（儲存於你的學校帳戶）。`:"暫時未有錯題紀錄。",
      redoSaved:"練習錯題",clear:"清除",prev:"← 上一題",next:"下一題 →",finish:"完成",flag:"⚐ 標記",unflag:"⚑ 已標記",myFlag:"⚑ 我的標記題目",flagInfo:n=>n?`你已標記 ${n} 題，留待稍後溫習（已儲存在你的帳戶）。`:"暫時未有標記題目。做題時按「⚐ 標記」即可把題目儲存到這裏。",flagStart:"練習這些題目",flagList:"顯示題目",flagHide:"隱藏題目",unflagQ:"移除",clearFlagQ:"確定清除所有標記題目？",quit:"離開",
@@ -340,7 +340,7 @@ const wrongOff=new Set();
 const coOK=q=>true;
 const DSE_DIST={heat:3,mech:9,wave:9,em:9,nuc:3};
 const isDSE=()=>part==="core"&&on("numChips")[0]==="dse";
-const MPQ=()=>part==="elec"?1.8:1.5;
+const MPQ=()=>part==="elec"?15/8:1.5;
 function pool(){
   const ts=isDSE()?CORE:on("topicChips"), ext=$("extChip").getAttribute("aria-pressed")==="true";
   return Q.filter(q=>ts.includes(q.t)&&(part==="elec"||ext||!q.x)&&coOK(q));
