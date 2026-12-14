@@ -226,7 +226,7 @@
 
 <script>
 const T = {
-  E:{title:"DSE Physics Mock MC Practice",subtitle:"Choose topics and how many questions",selAll:"Select all",selNone:"Clear",numHint:n=>`Up to ${n} question(s) available.`,dseL:"33 (DSE paper)",dseHint:"DSE paper mode: 33 questions from all Core topics in the same proportions as a real Paper 1A — Heat 3, Mechanics 9, Waves 9, Electricity & Magnetism 9, Radioactivity & Nuclear Energy 3 — in topic order like the real paper. Choose Exam mode for the real timing (about 60 minutes).",
+  E:{title:"DSE Physics Mock MC Practice",subtitle:"Choose topics and how many questions",selAll:"Select all",selNone:"Clear",numHint:n=>`Up to ${n} question(s) available.`,dseL:"33 (DSE paper)",examDse:"Timed: 50 minutes for the whole paper, as in the real exam. Answers are shown at the end.",dseHint:"DSE paper mode: 33 questions from all Core topics in the same proportions as a real Paper 1A — Heat 3, Mechanics 9, Waves 9, Electricity & Magnetism 9, Radioactivity & Nuclear Energy 3 — in topic order like the real paper. Choose Exam mode for the real timing (50 minutes).",
      years:"Year",topics:"Topic",ext:"Extension questions (*)",extOn:"Include * questions",extHint:"Paper 1A questions marked * involve the extension component (not for Category A students).",
      howMany:"Number of questions",all:"All",order:"Order",random:"Random",paper:"Paper order",mode:"Mode",
      practice:"Practice",exam:"Exam",practiceHint:"See the answer straight after each question.",examHint:"Timed (1.8 min per question, like the real exam). Answers shown at the end.",
@@ -240,7 +240,7 @@ const T = {
      yours:"Your answer",key:"Answer",none:"—",paperQ:q=>`${q.pub} ${q.s}${q.pub==="OUP"&&q.s===2023?` (Set ${q.st||1})`:q.pub==="Pearson"&&q.st?` (Elective Extra Set ${q.st})`:""} · ${q.p==="1A"?"Paper 1A":"Paper 2"} Q${q.n}`,coTitle:"Chinese-only questions",coOn:"Include OUP questions (Chinese only)",coHint:"The OUP mock papers are only available in Chinese. Turn this on to include them.",partH:"Part",coreL:"Core",elecL:"Elective",home:"🏠 Home",gateH:"Sign in to start practising",gateP:"Use your school Google account (@fss.edu.hk). Your results and wrong questions are saved to your account, so you can continue on any device.",signOut:"Sign out",saving:"Saving…",saved:"✓ Saved",needSign:"Sign in again to save",badDom:"Please sign in with your school account (@fss.edu.hk).",saveIn:"Your result is saved to your school account.",saveOut:"Sign in with your school Google account (top right) to keep your progress on any device.",saveWait:"Saving your result…",saveFail:"Not saved yet. It will be saved the next time you sign in.",compulsory:"Compulsory part (Paper 1A)",electives:"Elective part (Paper 2)",solution:"Solution",more:"More explanation",showSol:"Show solution",
      footer:"For internal teaching use only.",timeUp:"Time is up!",ok:"OK",cancel:"Cancel",zoom:"Tap the question to enlarge",
      topicsN:{heat:"Heat",mech:"Mechanics",wave:"Waves",em:"Electricity & Magnetism",nuc:"Radioactivity & Nuclear Energy",ast:"Astronomy & Space Science",atom:"Atomic World",energy:"Energy & Use of Energy",med:"Medical Physics"}},
-  C:{title:"DSE 物理 模擬試卷 多項選擇題練習",subtitle:"自選課題及題目數量",selAll:"全選",selNone:"清除",numHint:n=>`最多可選 ${n} 題。`,dseL:"33（DSE 試卷）",dseHint:"DSE 試卷模式：從所有必修課題抽取 33 題，比例與真正卷一甲相同 —— 熱學 3、力學 9、波動學 9、電與磁 9、放射性及核能 3，並如真正試卷般按課題次序排列。選擇「考試」模式即可按實際時間作答（約 60 分鐘）。",
+  C:{title:"DSE 物理 模擬試卷 多項選擇題練習",subtitle:"自選課題及題目數量",selAll:"全選",selNone:"清除",numHint:n=>`最多可選 ${n} 題。`,examDse:"計時：全卷 50 分鐘，與正式考試相同，完成後才顯示答案。",dseL:"33（DSE 試卷）",dseHint:"DSE 試卷模式：從所有必修課題抽取 33 題，比例與真正卷一甲相同 —— 熱學 3、力學 9、波動學 9、電與磁 9、放射性及核能 3，並如真正試卷般按課題次序排列。選擇「考試」模式即可按實際時間作答（50 分鐘）。",
      years:"年份",topics:"課題",ext:"延伸部分題目 (*)",extOn:"包括 * 題目",extHint:"卷一甲中標有 * 的題目涉及延伸部分（甲類學生毋須作答）。",
      howMany:"題目數量",all:"全部",order:"次序",random:"隨機",paper:"按試卷次序",mode:"模式",
      practice:"練習",exam:"考試",practiceHint:"每題作答後即時顯示答案。",examHint:"計時（每題 1.8 分鐘，與正式考試相同），完成後才顯示答案。",
@@ -352,7 +352,7 @@ function refresh(){
   $("poolInfo").textContent=t.pool(n); $("startBtn").disabled=!n||dse&&CORE.some(k=>pool().filter(q=>q.t===k).length<DSE_DIST[k]); $("numHint").textContent=dse?t.dseHint:t.numHint(n);
   const ext=$("extChip").getAttribute("aria-pressed")==="true";
   [...$("topicChips").children].forEach(c=>{const k=c.dataset.v;c.textContent=`${t.topicsN[k]} (${Q.filter(q=>q.t===k&&(ext||!q.x)&&coOK(q)).length})`});
-  $("modeHint").textContent=on("modeChips")[0]==="exam"?t.examHint:t.practiceHint;
+  $("modeHint").textContent=on("modeChips")[0]==="exam"?(isDSE()?t.examDse:t.examHint):t.practiceHint;
   const wq=wrongQs(); $("wrongInfo").textContent=t.wrongInfo(wq.length);
   const wt=TOPICS.filter(k=>wq.some(q=>q.t===k));
   $("wrongTopics").classList.toggle("hidden",!wt.length);
@@ -376,7 +376,7 @@ function start(list,src){
   if(num==="dse")qs=dsePaper(qs); else if(order==="random")shuffle(qs=[...qs]); else qs=[...qs].sort((a,b)=>(a.pub>b.pub)-(a.pub<b.pub)||a.s-b.s||(a.st||1)-(b.st||1)||(a.p>b.p)-(a.p<b.p)||parseFloat(a.n)-parseFloat(b.n));
   if(num!=="all"&&num!=="dse")qs=qs.slice(0,+num);
   const mode=list?"practice":on("modeChips")[0];
-  S={qs,src:src||(list?"redo":"setup"),part,dse:num==="dse",ans:Array(qs.length).fill(null),flag:qs.map(q=>flagSet().has(qid(q))),i:0,mode,t0:Date.now(),limit:mode==="exam"?Math.round(qs.length*1.8*60):0};
+  S={qs,src:src||(list?"redo":"setup"),part,dse:num==="dse",ans:Array(qs.length).fill(null),flag:qs.map(q=>flagSet().has(qid(q))),i:0,mode,t0:Date.now(),limit:mode==="exam"?(num==="dse"?50*60:Math.round(qs.length*1.8*60)):0};
   $("setup").classList.add("hidden");$("results").classList.add("hidden");$("quiz").classList.remove("hidden");syncHome();
   clearInterval(timerId);
   if(S.limit){$("timerBox").classList.remove("hidden");tick();timerId=setInterval(tick,1000)}else $("timerBox").classList.add("hidden");
