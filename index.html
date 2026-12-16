@@ -73,7 +73,11 @@
   footer{color:var(--muted);font-size:.8rem;margin-top:30px;text-align:center}
   .acct{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted);flex-wrap:wrap;justify-content:flex-end}
   .acct b{color:var(--ink);font-weight:600}
-  .acct .st.ok{color:var(--good)}.acct .st.err{color:var(--bad)}
+  .acct .st.ok{color:var(--good)}
+  .acct .stat,.acct .wk{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:3px 10px;white-space:nowrap}
+  .acct .wk>i{display:inline-block;width:48px;height:6px;background:var(--line);border-radius:3px;vertical-align:middle;margin-left:6px;overflow:hidden}
+  .acct .wk>i>i{display:block;height:100%;background:var(--accent);border-radius:3px}
+  .cele{background:var(--accent-soft);border-radius:10px;padding:10px 14px;font-weight:600;margin:12px 0 0}.acct .st.err{color:var(--bad)}
   .gate{text-align:center;padding:36px 20px}
   .gate h2{font-size:1.3rem;text-transform:none;letter-spacing:0;color:var(--ink);margin:0 0 8px}
   .gate p{color:var(--muted);margin:0 auto 18px;max-width:460px}
@@ -205,6 +209,7 @@
         <thead><tr><th data-t="topic"></th><th data-t="correct"></th><th></th></tr></thead>
         <tbody id="topicTable"></tbody>
       </table>
+      <div id="cele"></div>
       <p class="hint" id="saveInfo"></p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px">
         <button class="btn" onclick="showSetup()" data-t="newSet"></button>
@@ -237,7 +242,7 @@ const T = {
      confirmFinish:n=>`${n} question(s) not answered. Finish anyway?`,confirmQuit:"Quit this set? Your answers will be lost.",
      result:"Result",scoreSub:(c,n,t)=>`${c} out of ${n} correct${t?` · time used ${t}`:""}`,topic:"Topic",correct:"Correct",
      newSet:"New set",redo:n=>`Redo ${n} wrong`,review:"Review",onlyWrong:"Show wrong / unanswered only",
-     yours:"Your answer",key:"Answer",none:"—",paperQ:q=>`${q.pub} ${q.s}${q.pub==="OUP"&&q.s===2023?` (Set ${q.st||1})`:q.pub==="Pearson"&&q.st?` (Elective Extra Set ${q.st})`:""} · ${q.p==="1A"?"Paper 1A":"Paper 2"} Q${q.n}`,coTitle:"Chinese-only questions",coOn:"Include OUP questions (Chinese only)",coHint:"The OUP mock papers are only available in Chinese. Turn this on to include them.",partH:"Part",coreL:"Core",elecL:"Elective",home:"🏠 Home",gateH:"Sign in to start practising",gateP:"Use your school Google account (@fss.edu.hk). Your results and wrong questions are saved to your account, so you can continue on any device.",signOut:"Sign out",saving:"Saving…",saved:"✓ Saved",needSign:"Sign in again to save",badDom:"Please sign in with your school account (@fss.edu.hk).",saveIn:"Your result is saved to your school account.",saveOut:"Sign in with your school Google account (top right) to keep your progress on any device.",saveWait:"Saving your result…",saveFail:"Not saved yet. It will be saved the next time you sign in.",compulsory:"Compulsory part (Paper 1A)",electives:"Elective part (Paper 2)",solution:"Solution",more:"More explanation",showSol:"Show solution",
+     yours:"Your answer",key:"Answer",none:"—",paperQ:q=>`${q.pub} ${q.s}${q.pub==="OUP"&&q.s===2023?` (Set ${q.st||1})`:q.pub==="Pearson"&&q.st?` (Elective Extra Set ${q.st})`:""} · ${q.p==="1A"?"Paper 1A":"Paper 2"} Q${q.n}`,coTitle:"Chinese-only questions",coOn:"Include OUP questions (Chinese only)",coHint:"The OUP mock papers are only available in Chinese. Turn this on to include them.",partH:"Part",coreL:"Core",elecL:"Elective",home:"🏠 Home",gateH:"Sign in to start practising",gateP:"Use your school Google account (@fss.edu.hk). Your results and wrong questions are saved to your account, so you can continue on any device.",signOut:"Sign out",statQ:"questions",statC:"correct",statTip:"Questions you have finished (on all devices)",weekL:"This week",weekTip:g=>`Weekly goal: ${g} questions (resets every Monday)`,goalHit:"🎯 Weekly goal reached — great work!",mile:n=>`🎉 Milestone: you have finished ${n} questions!`,saving:"Saving…",saved:"✓ Saved",needSign:"Sign in again to save",badDom:"Please sign in with your school account (@fss.edu.hk).",saveIn:"Your result is saved to your school account.",saveOut:"Sign in with your school Google account (top right) to keep your progress on any device.",saveWait:"Saving your result…",saveFail:"Not saved yet. It will be saved the next time you sign in.",compulsory:"Compulsory part (Paper 1A)",electives:"Elective part (Paper 2)",solution:"Solution",more:"More explanation",showSol:"Show solution",
      footer:"For internal teaching use only.",timeUp:"Time is up!",ok:"OK",cancel:"Cancel",zoom:"Tap the question to enlarge",
      topicsN:{heat:"Heat",mech:"Mechanics",wave:"Waves",em:"Electricity & Magnetism",nuc:"Radioactivity & Nuclear Energy",ast:"Astronomy & Space Science",atom:"Atomic World",energy:"Energy & Use of Energy",med:"Medical Physics"}},
   C:{title:"DSE 物理 模擬試卷 多項選擇題練習",subtitle:"自選課題及題目數量",selAll:"全選",selNone:"清除",numHint:n=>`最多可選 ${n} 題。`,examDse:"計時：全卷 50 分鐘，與正式考試相同，完成後才顯示答案。",dseL:"33（DSE 試卷）",dseHint:"DSE 試卷模式：從所有必修課題抽取 33 題，比例與真正卷一甲相同 —— 熱學 3、力學 9、波動學 9、電與磁 9、放射性及核能 3，並如真正試卷般按課題次序排列。選擇「考試」模式即可按實際時間作答（50 分鐘）。",
@@ -251,7 +256,7 @@ const T = {
      confirmFinish:n=>`尚有 ${n} 題未作答，確定完成？`,confirmQuit:"確定離開？你的答案將不會保留。",
      result:"成績",scoreSub:(c,n,t)=>`${n} 題中答對 ${c} 題${t?` · 用時 ${t}`:""}`,topic:"課題",correct:"答對",
      newSet:"重新選題",redo:n=>`重做 ${n} 道錯題`,review:"題目檢討",onlyWrong:"只顯示答錯／未答",
-     yours:"你的答案",key:"答案",none:"—",paperQ:q=>`${q.pub==="OUP"?"牛津":"培生"} ${q.s}${q.pub==="OUP"&&q.s===2023?(q.st===2?"（第二套）":"（第一套）"):q.pub==="Pearson"&&q.st?`（選修部分增補第${"一二三"[q.st-1]}套）`:""} 模擬卷 ${q.p==="1A"?"卷一甲":"卷二"} 第 ${q.n} 題`,coTitle:"",coOn:"",coHint:"",partH:"部分",coreL:"必修部分",elecL:"選修部分",home:"🏠 主頁",gateH:"請先登入再開始練習",gateP:"請使用學校 Google 帳戶（@fss.edu.hk）登入。你的成績和錯題會儲存在帳戶中，可在任何裝置繼續練習。",signOut:"登出",saving:"儲存中…",saved:"✓ 已儲存",needSign:"請重新登入以儲存",badDom:"請使用學校帳戶（@fss.edu.hk）登入。",saveIn:"成績已儲存到你的學校帳戶。",saveOut:"用學校 Google 帳戶登入（右上角），進度便可在任何裝置保存。",saveWait:"正在儲存成績…",saveFail:"尚未儲存，下次登入時會自動儲存。",compulsory:"必修部分（卷一甲）",electives:"選修部分（卷二）",solution:"題解",more:"補充說明",showSol:"顯示題解",
+     yours:"你的答案",key:"答案",none:"—",paperQ:q=>`${q.pub==="OUP"?"牛津":"培生"} ${q.s}${q.pub==="OUP"&&q.s===2023?(q.st===2?"（第二套）":"（第一套）"):q.pub==="Pearson"&&q.st?`（選修部分增補第${"一二三"[q.st-1]}套）`:""} 模擬卷 ${q.p==="1A"?"卷一甲":"卷二"} 第 ${q.n} 題`,coTitle:"",coOn:"",coHint:"",partH:"部分",coreL:"必修部分",elecL:"選修部分",home:"🏠 主頁",gateH:"請先登入再開始練習",gateP:"請使用學校 Google 帳戶（@fss.edu.hk）登入。你的成績和錯題會儲存在帳戶中，可在任何裝置繼續練習。",signOut:"登出",statQ:"題",statC:"答對",statTip:"你已完成的題數（所有裝置合計）",weekL:"本週",weekTip:g=>`每週目標：${g} 題（逢星期一重新計算）`,goalHit:"🎯 已達成本週目標，做得好！",mile:n=>`🎉 里程碑：你已完成 ${n} 題！`,saving:"儲存中…",saved:"✓ 已儲存",needSign:"請重新登入以儲存",badDom:"請使用學校帳戶（@fss.edu.hk）登入。",saveIn:"成績已儲存到你的學校帳戶。",saveOut:"用學校 Google 帳戶登入（右上角），進度便可在任何裝置保存。",saveWait:"正在儲存成績…",saveFail:"尚未儲存，下次登入時會自動儲存。",compulsory:"必修部分（卷一甲）",electives:"選修部分（卷二）",solution:"題解",more:"補充說明",showSol:"顯示題解",
      footer:"只供校內教學用途。",timeUp:"時間到！",ok:"確定",cancel:"取消",zoom:"點擊題目可放大",
      topicsN:{heat:"熱學",mech:"力學",wave:"波動學",em:"電與磁",nuc:"放射性及核能",ast:"天文學和航天科學",atom:"原子世界",energy:"能量和能源的使用",med:"醫學物理學"}}
 };
@@ -299,11 +304,18 @@ function showGate(){
   const e=$("gateErr");e.textContent=accSt==="bad"?T[lang].badDom:"";e.classList.toggle("hidden",accSt!=="bad");
   if(gsiReady())google.accounts.id.renderButton($("gsiBtn"),{type:"standard",size:"large",shape:"pill",text:"signin_with",locale:lang==="C"?"zh-HK":"en"});
 }
+let ST=null;const GOAL_DEF=50,MILES=[100,250,500,1000,1500,2000,3000,4000,5000];
+function weekStart(){const x=new Date();x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return+x}
+function statSum(){if(!ST)return null;const w=weekStart();let tot=0,cor=0,wk=0;ST.hist.forEach(([t,n,c])=>{tot+=n;cor+=c;if(t>=w)wk+=n});return{tot,cor,wk,goal:ST.goal}}
+function addStat(n,c){if(!ST)return[];const b=statSum();ST.hist.push([Date.now(),n,c]);const a=statSum(),out=[];
+  const m=MILES.filter(x=>b.tot<x&&a.tot>=x).pop();if(m)out.push(["mile",m]);if(b.wk<a.goal&&a.wk>=a.goal)out.push(["goal"]);return out}
+function statHTML(){const s=statSum();if(!s)return"";const t=T[lang],p=Math.min(100,Math.round(100*s.wk/s.goal));
+  return `<span class="stat" title="${esc(t.statTip)}">📚 <b>${s.tot}</b> ${esc(t.statQ)} · ✓ ${s.cor} ${esc(t.statC)}</span><span class="wk" title="${esc(t.weekTip(s.goal))}">${esc(t.weekL)} <b>${s.wk}/${s.goal}</b><i><i style="width:${p}%"></i></i>${s.wk>=s.goal?" 🎯":""}</span>`}
 function setAcc(st,msg){
   accSt=st||"";accMsg=msg||"";const t=T[lang],a=$("acct");if(!a)return;
   if(!user){a.innerHTML="";showGate();return}
   const s2={sync:["",t.saving],ok:["ok",t.saved],expired:["err",t.needSign],err:["err","⚠ "+accMsg]}[accSt]||["",""];
-  a.innerHTML=`<span>👤 <b>${esc(user.name)}</b></span>${s2[1]?`<span class="st ${s2[0]}">${esc(s2[1])}</span>`:""}<button class="btn ghost small" onclick="signOut()">${esc(t.signOut)}</button>`;
+  a.innerHTML=`<span>👤 <b>${esc(user.name)}</b></span>${statHTML()}${s2[1]?`<span class="st ${s2[0]}">${esc(s2[1])}</span>`:""}<button class="btn ghost small" onclick="signOut()">${esc(t.signOut)}</button>`;
   const si=$("saveInfo");if(si)si.textContent=accSt==="ok"?t.saveIn:accSt==="sync"?t.saveWait:accSt?t.saveFail:"";
 }
 function pend(){return store.get(PK(),{a:[],w:false})}
@@ -326,11 +338,12 @@ async function onCred(r){
   $("gate").classList.add("hidden");if(first)showSetup();setAcc("sync");
   try{await flush();const d=await api({action:"load",token:tok});if(!d.ok)throw new Error(d.error||"error");
     if(Array.isArray(d.wrong))store.set(WK(),d.wrong);if(Array.isArray(d.flagged))store.set(FK(),d.flagged);
+    ST=Array.isArray(d.hist)?{hist:d.hist.map(r=>[Date.parse(r[0]),+r[1]||0,+r[2]||0]),goal:+d.goal||GOAL_DEF}:null;
     const guest=store.get("dsemock2_wrong",[]);
     if(d.wrong===null&&guest.length){store.set(WK(),guest);store.set("dsemock2_wrong",[]);await sync(null)}else setAcc("ok")}catch(e){setAcc("err",e.message)}
   if(!$("setup").classList.contains("hidden"))refresh();
 }
-function signOut(){clearInterval(timerId);S=null;user=null;tok=null;store.set("dsemock2_acct",0);try{google.accounts.id.disableAutoSelect()}catch(e){}setAcc()}
+function signOut(){clearInterval(timerId);S=null;ST=null;user=null;tok=null;store.set("dsemock2_acct",0);try{google.accounts.id.disableAutoSelect()}catch(e){}setAcc()}
 function gsiInit(){
   if(gsiInit.done||!gsiReady())return;gsiInit.done=1;
   google.accounts.id.initialize({client_id:ACC.cid,callback:onCred,auto_select:true,hd:ACC.dom});
@@ -429,11 +442,13 @@ function finish(){
   S.qs.forEach((q,k)=>{if(S.ans[k]===ak(q))w.delete(qid(q));else w.add(qid(q))});
   store.set(WK(),[...w]);
   const cor=S.qs.filter((q,k)=>S.ans[k]===ak(q)).length;
+  S.cele=addStat(S.qs.length,S.qs.filter((q,k)=>S.ans[k]===ak(q)).length);
   sync({part:S.src==="redo"?"Wrong-question redo":S.src==="flag"?"Flagged review":S.dse?"Core – DSE paper (33)":S.part==="elec"?"Elective":"Core",topics:TOPICS.filter(k=>S.qs.some(q=>q.t===k)).map(k=>T.E.topicsN[k]),
     mode:S.mode,total:S.qs.length,correct:cor,seconds:S.used,wrongIds:S.qs.filter((q,k)=>S.ans[k]!==ak(q)).map(qid),qIds:S.qs.map(qid)});
   $("quiz").classList.add("hidden");$("results").classList.remove("hidden");renderResults();scrollTo(0,0);
 }
 function renderResults(){
+  $("cele").innerHTML=(S.cele||[]).map(([k,n])=>`<p class="cele">${esc(k==="mile"?T[lang].mile(n):T[lang].goalHit)}</p>`).join("");
   const t=T[lang], n=S.qs.length, c=S.qs.filter((q,k)=>S.ans[k]===ak(q)).length;
   $("score").textContent=`${Math.round(100*c/n)}%`;
   $("scoreSub").textContent=t.scoreSub(c,n,fmt(S.used));
