@@ -87,6 +87,13 @@
 
     <div class="kpis" id="kpis"></div>
 
+    <div class="card" id="helpCard">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0" id="helpH">Help requests</h2>
+        <span class="seg" id="fHelp"></span></div>
+      <p class="sub" style="margin:4px 0 8px">Students press “🙋 I need more help” on a question. Mark a request done once you have dealt with it.</p>
+      <div class="scroll"><table id="helpTbl"></table></div>
+    </div>
+
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">Students</h2>
         <button class="btn ghost small" onclick="csv()">⬇ Download CSV</button></div>
@@ -139,7 +146,7 @@ const $=id=>document.getElementById(id);
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const pct=(c,n)=>n?Math.round(100*c/n):null;
 const fmtD=d=>d?`${d.getDate()}/${d.getMonth()+1}`:"—";
-let tok=null,tokExp=0,me=null,Q={},DATA=null,F={cls:"all",days:30,part:"all"},SORT={k:"cls",d:1};
+let tok=null,tokExp=0,me=null,Q={},DATA=null,F={cls:"all",days:30,part:"all",help:"open"},SORT={k:"cls",d:1};
 
 /* ---------- sign-in ---------- */
 function jwt(t){try{const b=t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");return JSON.parse(decodeURIComponent([...atob(b)].map(c=>"%"+c.charCodeAt(0).toString(16).padStart(2,"0")).join("")))}catch(e){return{}}}
@@ -171,10 +178,12 @@ function prep(d){
   const roster=(d.roster||[]).map(r=>({cls:String(r[0]),no:String(r[1]).padStart(2,"0"),name:String(r[2]),email:String(r[3]||"").trim().toLowerCase()}));
   const byEmail={};roster.forEach(r=>{if(r.email)byEmail[r.email]=r});
   const att=(d.attempts||[]).map(a=>({t:new Date(a[0]),email:String(a[1]).toLowerCase(),name:a[2],part:String(a[3]||""),topics:String(a[4]||""),mode:a[5],total:+a[6]||0,correct:+a[7]||0,secs:+a[9]||0,
-    wrong:String(a[10]||"").split(/\s+/).filter(Boolean),qids:a[11]?String(a[11]).split(/\s+/).filter(Boolean):null})).filter(a=>!isNaN(a.t));
+    wrong:String(a[10]||"").split(/\s+/).filter(Boolean),qids:a[11]?String(a[11]).split(/\s+/).filter(Boolean):null,ans:String(a[12]||"")})).filter(a=>!isNaN(a.t));
   const lists=k=>Object.fromEntries((d[k]||[]).map(r=>{let v=[];try{v=JSON.parse(r[1]||"[]")}catch(e){}return[String(r[0]).toLowerCase(),v]}));
   const names={};att.forEach(a=>names[a.email]=a.name);
-  return{roster,byEmail,att,wrongL:lists("wrong"),flagL:lists("flagged"),names};
+  const help=(d.help||[]).map(r=>({t:new Date(r[0]),email:String(r[1]).toLowerCase(),name:r[2],qid:String(r[3]),label:r[4],picked:r[5],key:r[6],msg:r[7],done:String(r[8])==="Done",row:r[9]})).filter(h=>!isNaN(h.t));
+  help.forEach(h=>{if(!names[h.email])names[h.email]=h.name});
+  return{roster,byEmail,att,wrongL:lists("wrong"),flagL:lists("flagged"),names,help};
 }
 
 /* ---------- filters ---------- */
@@ -185,6 +194,7 @@ function buildFilters(){
   seg("fClass",[["all","All"],...(lv.length>1?lv.map(l=>["S"+l,"All S"+l]):[]),...cls.map(c=>[c,c])],"cls");
   seg("fDays",[[7,"7 days"],[30,"30 days"],[90,"90 days"],[0,"All time"]],"days");
   seg("fPart",CFG.parts,"part");
+  seg("fHelp",[["open","Open"],["all","All"]],"help");
 }
 const inPart=a=>F.part==="all"||CFG.partOf(a)===F.part;
 function students(){
@@ -214,9 +224,9 @@ function render(){
   const act=S.filter(r=>r.s.sets);
   const q=S.reduce((x,r)=>x+r.s.q,0),c=S.reduce((x,r)=>x+r.s.c,0),sets=S.reduce((x,r)=>x+r.s.sets,0);
   const rosterN=S.filter(r=>!r.unmatched).length, actR=S.filter(r=>!r.unmatched&&r.s.sets).length;
-  $("kpis").innerHTML=[[`${actR}<span class="sub"> / ${rosterN}</span>`,"students practised"],[sets,"sets completed"],[q,"questions answered"],[q?pct(c,q)+"%":"—","average correct"]]
+  $("kpis").innerHTML=[[`${actR}<span class="sub"> / ${rosterN}</span>`,"students practised"],[sets,"sets completed"],[q,"questions answered"],[q?pct(c,q)+"%":"—","average correct"],[DATA.help.filter(h=>!h.done).length,"open help requests"]]
     .map(([v,k])=>`<div class="kpi"><div class="v">${v}</div><div class="k">${k}</div></div>`).join("");
-  renderStudents(S);renderHeat(S);renderWeekly();renderMiss(S);renderUnmatched();
+  renderHelp(S);renderStudents(S);renderHeat(S);renderWeekly();renderMiss(S);renderUnmatched();
 }
 const COLS=[["cls","Class"],["name","Name"],["sets","Sets",1],["q","Questions",1],["pc","% correct",1],["last","Last practised",1],["weak","Weakest topic"],["wrongN","Wrong list",1],["flagN","Flagged",1]];
 function val(r,k){const s=r.s;return k==="cls"?(r.cls||"~")+r.no:k==="name"?r.name:k==="pc"?(s.q?s.c/s.q:-1):k==="last"?(s.last?+s.last:0):k==="weak"?(s.weak||"~"):s[k]}
@@ -263,17 +273,33 @@ function renderWeekly(){
   $("weekly").querySelectorAll(".hb").forEach(el=>{el.onmousemove=e=>{const t=$("wtip"),r=$("weekly").getBoundingClientRect();t.textContent=el.dataset.tip;t.style.display="block";t.style.left=(e.clientX-r.left)+"px";t.style.top=(e.clientY-r.top)+"px"};el.onmouseleave=()=>$("wtip").style.display="none"});
 }
 
+/* help requests */
+function who(email){const r=DATA.byEmail[email];return r?r.cls+r.no+" "+r.name:(DATA.names[email]||email)}
+function renderHelp(S){
+  const em=new Set(S.map(r=>r.email).filter(Boolean)),open=DATA.help.filter(h=>!h.done).length;
+  $("helpH").textContent=`Help requests${open?` (${open} open)`:""}`;
+  const rows=DATA.help.filter(h=>em.has(h.email)&&(!F.days||h.t>=Date.now()-F.days*864e5)&&(F.help==="all"||!h.done)).sort((a,b)=>b.t-a.t);
+  const per={};DATA.help.filter(h=>!h.done).forEach(h=>per[h.qid]=(per[h.qid]||0)+1);
+  $("helpTbl").innerHTML=rows.length?`<tr><th>Date</th><th>Student</th><th>Question</th><th>Answer</th><th>Message</th><th></th></tr>`+rows.map(h=>{const q=Q[h.qid];
+    return `<tr style="${h.done?"color:#9aa3ae":""}"><td>${h.t.toLocaleDateString()}</td><td>${esc(who(h.email))}</td>
+    <td>${esc(q?CFG.label(q):h.label)}${per[h.qid]>1?` <span class="pill warn">×${per[h.qid]} students</span>`:""}${q?` <button class="btn ghost small" onclick="showQ('${esc(h.qid)}')">View</button>`:""}</td>
+    <td>${h.picked?`<span style="color:${h.picked===h.key?"var(--good)":"var(--bad)"}">${esc(h.picked)}</span>`:"—"} <span class="sub">(key ${esc(h.key||(q&&q.a)||"?")})</span></td>
+    <td style="white-space:normal;min-width:220px">${esc(h.msg)}</td>
+    <td><button class="btn ${h.done?"ghost ":""}small" onclick="helpDone(${h.row},${!h.done},this)">${h.done?"Reopen":"✓ Done"}</button></td></tr>`}).join(""):`<tr><td class="sub">${F.help==="open"?"No open help requests.":"No help requests in this period."}</td></tr>`;
+}
+async function helpDone(row,done,b){b.disabled=true;try{const d=await api({action:"helpdone",row,done});if(!d.ok)throw new Error(d.error);DATA.help.forEach(h=>{if(h.row===row)h.done=done});render()}catch(e){alert(e.message);b.disabled=false}}
+
 /* most missed */
 function renderMiss(S){
   const em=new Set(S.map(r=>r.email).filter(Boolean)),st={};let anyQ=false;
   DATA.att.filter(a=>em.has(a.email)&&inRange(a)).forEach(a=>{
-    if(a.qids){anyQ=true;a.qids.forEach(id=>{(st[id]=st[id]||{n:0,w:0,who:new Set()}).n++})}
-    a.wrong.forEach(id=>{const x=(st[id]=st[id]||{n:0,w:0,who:new Set()});x.w++;x.who.add(a.email)})});
+    if(a.qids){anyQ=true;const w=new Set(a.wrong);a.qids.forEach((id,i)=>{const x=(st[id]=st[id]||{n:0,w:0,who:new Set(),opt:{}});x.n++;const L=a.ans[i];if(w.has(id)&&L&&L!=="-")x.opt[L]=(x.opt[L]||0)+1})}
+    a.wrong.forEach(id=>{const x=(st[id]=st[id]||{n:0,w:0,who:new Set(),opt:{}});x.w++;x.who.add(a.email)})});
   const rows=Object.entries(st).filter(([id,x])=>Q[id]&&x.w).map(([id,x])=>({id,...x,r:x.n?x.w/x.n:null}))
     .sort((a,b)=>(b.r!=null&&a.r!=null&&a.n>=3&&b.n>=3?b.r-a.r:0)||b.who.size-a.who.size||b.w-a.w).slice(0,15);
   $("missNote").textContent=anyQ?"Questions answered wrongly most often in this period (rate shown when asked ≥ 3 times).":"Questions answered wrongly most often in this period.";
-  $("missTbl").innerHTML=rows.length?`<tr><th>Question</th><th>Topic</th><th class="num">Students wrong</th><th class="num">Wrong / asked</th>${CFG.hasP?'<th class="num">DSE % correct</th>':""}<th></th></tr>`+
-    rows.map(r=>{const q=Q[r.id];return `<tr><td>${esc(CFG.label(q))}</td><td>${esc(TS[q.t])}</td><td class="num">${r.who.size}</td><td class="num">${r.w}${r.n?` / ${r.n}`:""}</td>${CFG.hasP?`<td class="num">${q.p!=null?q.p+"%":"—"}</td>`:""}<td><button class="btn ghost small" onclick="showQ('${r.id}')">View</button></td></tr>`}).join(""):`<tr><td class="sub">No wrong answers recorded in this period.</td></tr>`;
+  $("missTbl").innerHTML=rows.length?`<tr><th>Question</th><th>Topic</th><th class="num">Students wrong</th><th class="num">Wrong / asked</th><th>Common wrong answer</th>${CFG.hasP?'<th class="num">DSE % correct</th>':""}<th></th></tr>`+
+    rows.map(r=>{const q=Q[r.id];return `<tr><td>${esc(CFG.label(q))}</td><td>${esc(TS[q.t])}</td><td class="num">${r.who.size}</td><td class="num">${r.w}${r.n?` / ${r.n}`:""}</td><td>${(()=>{const o=Object.entries(r.opt).sort((a,b)=>b[1]-a[1])[0];return o?`${o[0]} <span class="sub">×${o[1]}</span>`:"—"})()}</td>${CFG.hasP?`<td class="num">${q.p!=null?q.p+"%":"—"}</td>`:""}<td><button class="btn ghost small" onclick="showQ('${r.id}')">View</button></td></tr>`}).join(""):`<tr><td class="sub">No wrong answers recorded in this period.</td></tr>`;
 }
 function showQ(id){const q=Q[id];$("mBody").innerHTML=`<div style="display:flex;justify-content:space-between"><b>${esc(CFG.label(q))} · ${esc(TN[q.t])} · Answer ${esc(q.a)}</b><button class="btn ghost small" onclick="closeM()">✕</button></div><img class="qimg" src="${CFG.img(q)}" alt="">`;$("modal").classList.remove("hidden")}
 function closeM(){$("modal").classList.add("hidden")}

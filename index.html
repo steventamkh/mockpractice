@@ -83,6 +83,13 @@
   .gate p{color:var(--muted);margin:0 auto 18px;max-width:460px}
   .gate .gbtn{display:flex;justify-content:center;min-height:44px}
   .gate .err{color:var(--bad);font-weight:600;margin-top:12px}
+  .helpRow{margin-top:10px}
+  .btn.help{border-color:var(--line);color:var(--ink)}
+  .btn.help.sent{color:var(--good);border-color:var(--good)}
+  .hm{position:fixed;inset:0;background:rgba(15,20,30,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+  .hm>div{background:var(--panel);border-radius:14px;padding:18px;max-width:520px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+  .hm textarea{width:100%;min-height:110px;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;margin:8px 0;box-sizing:border-box}
+  .hm .err{color:var(--bad);font-size:.85rem;min-height:1.2em}
   .hidden{display:none!important}
   .modal{position:fixed;inset:0;background:rgba(16,24,40,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
   .modal>div{background:var(--panel);border-radius:16px;padding:20px;max-width:380px;width:100%;box-shadow:var(--shadow)}
@@ -185,6 +192,7 @@
       <div class="opts" id="opts"></div>
       <div id="fb" class="feedback hidden"></div>
       <div id="solBox"></div>
+        <div id="helpBox" class="helpRow"></div>
       <div class="nav">
         <div style="display:flex;gap:8px">
           <button class="btn ghost small" id="prevBtn" onclick="go(-1)"></button>
@@ -226,6 +234,13 @@
   </section>
 
   <footer data-t="footer"></footer>
+<div class="hm hidden" id="helpM"><div>
+  <b id="helpT"></b>
+  <p class="hint" id="helpP" style="margin:6px 0 0"></p>
+  <textarea id="helpMsg" maxlength="1000" oninput="$('helpErr').textContent=''"></textarea>
+  <div class="err" id="helpErr"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost small" onclick="closeHelp()" id="helpNo"></button><button class="btn small" id="helpGo" onclick="sendHelp()"></button></div>
+</div></div>
   <div class="modal hidden" id="modal"><div><p id="mMsg"></p><div class="nav"><button class="btn ghost small" id="mNo"></button><button class="btn small" id="mYes"></button></div></div></div>
 </div>
 
@@ -242,7 +257,7 @@ const T = {
      confirmFinish:n=>`${n} question(s) not answered. Finish anyway?`,confirmQuit:"Quit this set? Your answers will be lost.",
      result:"Result",scoreSub:(c,n,t)=>`${c} out of ${n} correct${t?` · time used ${t}`:""}`,topic:"Topic",correct:"Correct",
      newSet:"New set",redo:n=>`Redo ${n} wrong`,review:"Review",onlyWrong:"Show wrong / unanswered only",
-     yours:"Your answer",key:"Answer",none:"—",paperQ:q=>`${q.pub} ${q.s}${q.pub==="OUP"&&q.s===2023?` (Set ${q.st||1})`:q.pub==="Pearson"&&q.st?` (Elective Extra Set ${q.st})`:""} · ${q.p==="1A"?"Paper 1A":"Paper 2"} Q${q.n}`,coTitle:"Chinese-only questions",coOn:"Include OUP questions (Chinese only)",coHint:"The OUP mock papers are only available in Chinese. Turn this on to include them.",partH:"Part",coreL:"Core",elecL:"Elective",home:"🏠 Home",gateH:"Sign in to start practising",gateP:"Use your school Google account (@fss.edu.hk). Your results and wrong questions are saved to your account, so you can continue on any device.",signOut:"Sign out",statQ:"questions",statC:"correct",statTip:"Questions you have finished (on all devices)",weekL:"This week",weekTip:g=>`Weekly goal: ${g} questions (resets every Monday)`,goalHit:"🎯 Weekly goal reached — great work!",mile:n=>`🎉 Milestone: you have finished ${n} questions!`,saving:"Saving…",saved:"✓ Saved",needSign:"Sign in again to save",badDom:"Please sign in with your school account (@fss.edu.hk).",saveIn:"Your result is saved to your school account.",saveOut:"Sign in with your school Google account (top right) to keep your progress on any device.",saveWait:"Saving your result…",saveFail:"Not saved yet. It will be saved the next time you sign in.",compulsory:"Compulsory part (Paper 1A)",electives:"Elective part (Paper 2)",solution:"Solution",more:"More explanation",showSol:"Show solution",
+     yours:"Your answer",key:"Answer",none:"—",paperQ:q=>`${q.pub} ${q.s}${q.pub==="OUP"&&q.s===2023?` (Set ${q.st||1})`:q.pub==="Pearson"&&q.st?` (Elective Extra Set ${q.st})`:""} · ${q.p==="1A"?"Paper 1A":"Paper 2"} Q${q.n}`,coTitle:"Chinese-only questions",coOn:"Include OUP questions (Chinese only)",coHint:"The OUP mock papers are only available in Chinese. Turn this on to include them.",partH:"Part",coreL:"Core",elecL:"Elective",home:"🏠 Home",gateH:"Sign in to start practising",gateP:"Use your school Google account (@fss.edu.hk). Your results and wrong questions are saved to your account, so you can continue on any device.",signOut:"Sign out",helpBtn:"I need more help",helpSent:"✓ Help request sent",helpT:q=>`Ask your teacher about ${q}`,helpP:"What don’t you understand? e.g. “Why is the tension not equal to mg?” Your teacher will see this with the question and your answer.",helpPh:"Type your question here…",helpSend:"Send",helpCancel:"Cancel",helpEmpty:"Please write what you don’t understand.",helpSign:"Please sign in again, then press Send.",statQ:"questions",statC:"correct",statTip:"Questions you have finished (on all devices)",weekL:"This week",weekTip:g=>`Weekly goal: ${g} questions (resets every Monday)`,goalHit:"🎯 Weekly goal reached — great work!",mile:n=>`🎉 Milestone: you have finished ${n} questions!`,saving:"Saving…",saved:"✓ Saved",needSign:"Sign in again to save",badDom:"Please sign in with your school account (@fss.edu.hk).",saveIn:"Your result is saved to your school account.",saveOut:"Sign in with your school Google account (top right) to keep your progress on any device.",saveWait:"Saving your result…",saveFail:"Not saved yet. It will be saved the next time you sign in.",compulsory:"Compulsory part (Paper 1A)",electives:"Elective part (Paper 2)",solution:"Solution",more:"More explanation",showSol:"Show solution",
      footer:"For internal teaching use only.",timeUp:"Time is up!",ok:"OK",cancel:"Cancel",zoom:"Tap the question to enlarge",
      topicsN:{heat:"Heat",mech:"Mechanics",wave:"Waves",em:"Electricity & Magnetism",nuc:"Radioactivity & Nuclear Energy",ast:"Astronomy & Space Science",atom:"Atomic World",energy:"Energy & Use of Energy",med:"Medical Physics"}},
   C:{title:"DSE 物理 模擬試卷 多項選擇題練習",subtitle:"自選課題及題目數量",selAll:"全選",selNone:"清除",numHint:n=>`最多可選 ${n} 題。`,examDse:"計時：全卷 50 分鐘，與正式考試相同，完成後才顯示答案。",dseL:"33（DSE 試卷）",dseHint:"DSE 試卷模式：從所有必修課題抽取 33 題，比例與真正卷一甲相同 —— 熱學 3、力學 9、波動學 9、電與磁 9、放射性及核能 3，並如真正試卷般按課題次序排列。選擇「考試」模式即可按實際時間作答（50 分鐘）。",
@@ -256,7 +271,7 @@ const T = {
      confirmFinish:n=>`尚有 ${n} 題未作答，確定完成？`,confirmQuit:"確定離開？你的答案將不會保留。",
      result:"成績",scoreSub:(c,n,t)=>`${n} 題中答對 ${c} 題${t?` · 用時 ${t}`:""}`,topic:"課題",correct:"答對",
      newSet:"重新選題",redo:n=>`重做 ${n} 道錯題`,review:"題目檢討",onlyWrong:"只顯示答錯／未答",
-     yours:"你的答案",key:"答案",none:"—",paperQ:q=>`${q.pub==="OUP"?"牛津":"培生"} ${q.s}${q.pub==="OUP"&&q.s===2023?(q.st===2?"（第二套）":"（第一套）"):q.pub==="Pearson"&&q.st?`（選修部分增補第${"一二三"[q.st-1]}套）`:""} 模擬卷 ${q.p==="1A"?"卷一甲":"卷二"} 第 ${q.n} 題`,coTitle:"",coOn:"",coHint:"",partH:"部分",coreL:"必修部分",elecL:"選修部分",home:"🏠 主頁",gateH:"請先登入再開始練習",gateP:"請使用學校 Google 帳戶（@fss.edu.hk）登入。你的成績和錯題會儲存在帳戶中，可在任何裝置繼續練習。",signOut:"登出",statQ:"題",statC:"答對",statTip:"你已完成的題數（所有裝置合計）",weekL:"本週",weekTip:g=>`每週目標：${g} 題（逢星期一重新計算）`,goalHit:"🎯 已達成本週目標，做得好！",mile:n=>`🎉 里程碑：你已完成 ${n} 題！`,saving:"儲存中…",saved:"✓ 已儲存",needSign:"請重新登入以儲存",badDom:"請使用學校帳戶（@fss.edu.hk）登入。",saveIn:"成績已儲存到你的學校帳戶。",saveOut:"用學校 Google 帳戶登入（右上角），進度便可在任何裝置保存。",saveWait:"正在儲存成績…",saveFail:"尚未儲存，下次登入時會自動儲存。",compulsory:"必修部分（卷一甲）",electives:"選修部分（卷二）",solution:"題解",more:"補充說明",showSol:"顯示題解",
+     yours:"你的答案",key:"答案",none:"—",paperQ:q=>`${q.pub==="OUP"?"牛津":"培生"} ${q.s}${q.pub==="OUP"&&q.s===2023?(q.st===2?"（第二套）":"（第一套）"):q.pub==="Pearson"&&q.st?`（選修部分增補第${"一二三"[q.st-1]}套）`:""} 模擬卷 ${q.p==="1A"?"卷一甲":"卷二"} 第 ${q.n} 題`,coTitle:"",coOn:"",coHint:"",partH:"部分",coreL:"必修部分",elecL:"選修部分",home:"🏠 主頁",gateH:"請先登入再開始練習",gateP:"請使用學校 Google 帳戶（@fss.edu.hk）登入。你的成績和錯題會儲存在帳戶中，可在任何裝置繼續練習。",signOut:"登出",helpBtn:"我需要更多解釋",helpSent:"✓ 已送出求助",helpT:q=>`向老師查詢：${q}`,helpP:"你哪裏不明白？例如「為甚麼張力不等於 mg？」老師會連同題目和你的答案一併看到。",helpPh:"在這裏輸入你的問題……",helpSend:"送出",helpCancel:"取消",helpEmpty:"請寫下你不明白的地方。",helpSign:"請重新登入，然後再按「送出」。",statQ:"題",statC:"答對",statTip:"你已完成的題數（所有裝置合計）",weekL:"本週",weekTip:g=>`每週目標：${g} 題（逢星期一重新計算）`,goalHit:"🎯 已達成本週目標，做得好！",mile:n=>`🎉 里程碑：你已完成 ${n} 題！`,saving:"儲存中…",saved:"✓ 已儲存",needSign:"請重新登入以儲存",badDom:"請使用學校帳戶（@fss.edu.hk）登入。",saveIn:"成績已儲存到你的學校帳戶。",saveOut:"用學校 Google 帳戶登入（右上角），進度便可在任何裝置保存。",saveWait:"正在儲存成績…",saveFail:"尚未儲存，下次登入時會自動儲存。",compulsory:"必修部分（卷一甲）",electives:"選修部分（卷二）",solution:"題解",more:"補充說明",showSol:"顯示題解",
      footer:"只供校內教學用途。",timeUp:"時間到！",ok:"確定",cancel:"取消",zoom:"點擊題目可放大",
      topicsN:{heat:"熱學",mech:"力學",wave:"波動學",em:"電與磁",nuc:"放射性及核能",ast:"天文學和航天科學",atom:"原子世界",energy:"能量和能源的使用",med:"醫學物理學"}}
 };
@@ -311,6 +326,24 @@ function addStat(n,c){if(!ST)return[];const b=statSum();ST.hist.push([Date.now()
   const m=MILES.filter(x=>b.tot<x&&a.tot>=x).pop();if(m)out.push(["mile",m]);if(b.wk<a.goal&&a.wk>=a.goal)out.push(["goal"]);return out}
 function statHTML(){const s=statSum();if(!s)return"";const t=T[lang],p=Math.min(100,Math.round(100*s.wk/s.goal));
   return `<span class="stat" title="${esc(t.statTip)}">📚 <b>${s.tot}</b> ${esc(t.statQ)} · ✓ ${s.cor} ${esc(t.statC)}</span><span class="wk" title="${esc(t.weekTip(s.goal))}">${esc(t.weekL)} <b>${s.wk}/${s.goal}</b><i><i style="width:${p}%"></i></i>${s.wk>=s.goal?" 🎯":""}</span>`}
+
+const HK=()=>"dsemock2_help_"+(user?user.email:"");
+let helpK=-1;
+function helpBtn(k){const t=T[lang],sent=new Set(store.get(HK(),[])).has(qid(S.qs[k]));
+  return `<button class="btn ghost small help${sent?" sent":""}" onclick="askHelp(${k})">${sent?esc(t.helpSent):"🙋 "+esc(t.helpBtn)}</button>`}
+function askHelp(k){const t=T[lang];helpK=k;$("helpT").textContent=t.helpT(t.paperQ(S.qs[k]));$("helpP").textContent=t.helpP;
+  $("helpMsg").placeholder=t.helpPh;$("helpMsg").value="";$("helpErr").textContent="";$("helpGo").textContent=t.helpSend;$("helpGo").disabled=false;$("helpNo").textContent=t.helpCancel;
+  $("helpM").classList.remove("hidden");$("helpMsg").focus()}
+function closeHelp(){$("helpM").classList.add("hidden")}
+async function sendHelp(){
+  const t=T[lang],msg=$("helpMsg").value.trim(),q=S.qs[helpK];if(!msg){$("helpErr").textContent=t.helpEmpty;return}
+  if(!tok||Date.now()>tokExp-60000){$("helpErr").textContent=t.helpSign;try{google.accounts.id.prompt()}catch(e){}return}
+  $("helpGo").disabled=true;$("helpErr").textContent="";
+  try{const d=await api({action:"help",token:tok,qid:qid(q),label:T.E.paperQ(q),picked:S.ans[helpK]||"",key:ak(q),msg});if(!d.ok)throw new Error(d.error||"error");
+    const s=new Set(store.get(HK(),[]));s.add(qid(q));store.set(HK(),[...s]);closeHelp();
+    if(!$("quiz").classList.contains("hidden"))renderQ();else renderReview()}
+  catch(e){$("helpErr").textContent="⚠ "+e.message;$("helpGo").disabled=false}
+}
 function setAcc(st,msg){
   accSt=st||"";accMsg=msg||"";const t=T[lang],a=$("acct");if(!a)return;
   if(!user){a.innerHTML="";showGate();return}
@@ -422,7 +455,7 @@ function renderQ(){
     b.onclick=()=>choose(L);return b}));
   const fb=$("fb");
   if(reveal){fb.classList.remove("hidden");const ok=a===ak(q);fb.className="feedback "+(ok?"ok":"no");fb.textContent=(ok?t.correctFb:t.wrongFb(ak(q)))+""}else fb.classList.add("hidden");
-  $("solBox").innerHTML=reveal?solHTML(q):"";
+  $("solBox").innerHTML=reveal?solHTML(q):"";$("helpBox").innerHTML=reveal?helpBtn(S.i):"";
   $("prevBtn").disabled=S.i===0;
   $("nextBtn").textContent=S.i===n-1?t.finish:t.next;
   $("flagBtn").textContent=S.flag[S.i]?t.unflag:t.flag;$("flagBtn").classList.toggle("on",!!S.flag[S.i]);
@@ -444,7 +477,7 @@ function finish(){
   const cor=S.qs.filter((q,k)=>S.ans[k]===ak(q)).length;
   S.cele=addStat(S.qs.length,S.qs.filter((q,k)=>S.ans[k]===ak(q)).length);
   sync({part:S.src==="redo"?"Wrong-question redo":S.src==="flag"?"Flagged review":S.dse?"Core – DSE paper (33)":S.part==="elec"?"Elective":"Core",topics:TOPICS.filter(k=>S.qs.some(q=>q.t===k)).map(k=>T.E.topicsN[k]),
-    mode:S.mode,total:S.qs.length,correct:cor,seconds:S.used,wrongIds:S.qs.filter((q,k)=>S.ans[k]!==ak(q)).map(qid),qIds:S.qs.map(qid)});
+    mode:S.mode,total:S.qs.length,correct:cor,seconds:S.used,wrongIds:S.qs.filter((q,k)=>S.ans[k]!==ak(q)).map(qid),qIds:S.qs.map(qid),ans:S.ans.map(a=>a||"-").join("")});
   $("quiz").classList.add("hidden");$("results").classList.remove("hidden");renderResults();scrollTo(0,0);
 }
 function renderResults(){
@@ -464,7 +497,7 @@ function renderReview(){
   $("reviewList").innerHTML=S.qs.map((q,k)=>{const a=S.ans[k],ok=a===ak(q);if(only&&ok)return"";
     return `<div class="rev"><div><span class="tag">${t.topicsN[q.t]}</span>${q.x?'<span class="tag ext">*</span>':""}<b>${t.paperQ(q)}</b> <button class="btn ghost small" style="float:right" onclick="flagRev(${k})">${S.flag[k]?t.unflag:t.flag}</button></div>
       <img class="qimg" src="${img(q)}" alt="" loading="lazy">
-      <div>${t.yours}: <span class="${ok?"ok":"no"}">${a||t.none}</span> &nbsp; ${t.key}: <span class="ok">${ak(q)}</span></div><details class="solbox"${S.mode==="practice"?"":""}><summary>${t.showSol}</summary>${solHTML(q)}</details></div>`}).join("");
+      <div>${t.yours}: <span class="${ok?"ok":"no"}">${a||t.none}</span> &nbsp; ${t.key}: <span class="ok">${ak(q)}</span></div><div class="helpRow">${helpBtn(k)}</div><details class="solbox"${S.mode==="practice"?"":""}><summary>${t.showSol}</summary>${solHTML(q)}</details></div>`}).join("");
 }
 function redoWrong(){start(S.qs.filter((q,k)=>S.ans[k]!==ak(q)))}
 function goHome(){if(!$("quiz").classList.contains("hidden"))quit();else showSetup()}
